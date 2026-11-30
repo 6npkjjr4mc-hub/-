@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>💬 문탕이 대화 모아보기</title>
+<meta name="description" content="문탕이와 나눈 대화를 분야별로 모아 보는 카드 아카이브 — 캠핑, 가계부, 쇼핑·제품, 요리·생활, 스타벅스·키티." />
+<meta name="theme-color" content="#fff7fa" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="대화 모아보기" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2" />
+<link rel="icon" type="image/png" href="../apple-touch-icon.png?v=2" />
+<style>
+  :root{
+    --pink:#ffd9e3;
+    --pink-2:#ffeaf1;
+    --pink-deep:#ff8fab;
+    --pink-text:#e2648a;
+    --cream:#fff8f0;
+    --mint:#8fe3c8;
+    --mint-deep:#3ec9a7;
+    --yellow:#ffe08a;
+    --ink:#4a3f45;
+    --ink-2:#7d6f77;
+    --ink-3:#a99ba3;
+    --line:#f5e6ec;
+    --card:#ffffff;
+    --shadow:0 8px 22px rgba(255,143,171,.12);
+    --shadow-soft:0 4px 12px rgba(74,63,69,.06);
+    --radius:20px;
+    --c-camping:#1f9d7e;      --c-camping-bg:#e7f8f1;
+    --c-budget:#d9557f;       --c-budget-bg:#ffeef4;
+    --c-shopping:#a97612;     --c-shopping-bg:#fff5df;
+    --c-cooking:#7059bd;      --c-cooking-bg:#f1eeff;
+    --c-starbucks:#2e86a6;    --c-starbucks-bg:#e8f6fb;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    background:#fff7fa;color:var(--ink);
+    font-size:15px;line-height:1.45;letter-spacing:-0.2px;
+    -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+    color-scheme:light;min-height:100%;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(420px 300px at 8% -6%, #ffe3ee 0%, rgba(255,227,238,0) 70%),
+      radial-gradient(380px 280px at 96% 2%, #fff1d6 0%, rgba(255,241,214,0) 70%),
+      radial-gradient(460px 360px at 50% 108%, #e4f8f0 0%, rgba(228,248,240,0) 70%);
+  }
+  [hidden]{display:none !important}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit}
+  h1,h2,h3,p{margin:0}
+
+  .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:0 15px calc(104px + env(safe-area-inset-bottom))}
+
+  /* ---------- 상단 (스크롤 시 고정) ---------- */
+  .top{
+    position:sticky;top:0;z-index:30;
+    padding-top:calc(9px + env(safe-area-inset-top));
+    padding-bottom:7px;
+    background:linear-gradient(180deg,#fff7fa 72%,rgba(255,247,250,.9) 100%);
+    backdrop-filter:saturate(1.2) blur(10px);
+    -webkit-backdrop-filter:saturate(1.2) blur(10px);
+  }
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand-emoji{
+    width:36px;height:36px;flex:0 0 36px;border-radius:13px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(160deg,#fff0f5,#ffe0ea);box-shadow:0 6px 14px rgba(255,143,171,.22);
+  }
+  .brand-txt{flex:1;min-width:0}
+  .brand-txt h1{font-size:16px;font-weight:800;letter-spacing:-0.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-txt p{font-size:10.5px;color:var(--ink-3);font-weight:700;margin-top:1px}
+
+  .search{
+    position:relative;display:flex;align-items:center;gap:7px;margin-top:8px;
+    background:#fff;border-radius:14px;padding:0 10px 0 12px;height:38px;
+    box-shadow:var(--shadow-soft);border:1.5px solid transparent;transition:border-color .15s;
+  }
+  .search:focus-within{border-color:#ffc9db}
+  .search .s-ico{font-size:13px;opacity:.7;flex:0 0 auto}
+  .search input{
+    flex:1;min-width:0;border:0;background:none;outline:none;font-size:13px;font-weight:600;
+    letter-spacing:-0.3px;padding:0;
+  }
+  .search input::placeholder{color:var(--ink-3);font-weight:600}
+  .search .clear{
+    width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;
+    background:#f4ecef;color:var(--ink-3);font-size:11px;font-weight:800;
+  }
+
+  .tabs{
+    display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding:1px 0 2px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;display:flex;align-items:center;gap:4px;
+    background:#fff;border-radius:999px;padding:6px 11px;
+    font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:-0.3px;
+    box-shadow:0 3px 10px rgba(74,63,69,.05);
+    transition:transform .12s ease,background .15s,color .15s;
+    white-space:nowrap;
+  }
+  .tab:active{transform:scale(.94)}
+  .tab .n{font-size:10px;font-weight:800;color:var(--ink-3)}
+  .tab.on{background:linear-gradient(150deg,#ffb3c8,#ff8fab);color:#fff;box-shadow:0 5px 14px rgba(255,143,171,.38)}
+  .tab.on .n{color:rgba(255,255,255,.85)}
+
+  /* ---------- 날짜 그룹 ---------- */
+  main{margin-top:6px}
+  .day{margin-top:14px}
+  .day:first-child{margin-top:4px}
+  .day-h{
+    display:flex;align-items:center;gap:8px;margin:0 2px 8px;
+    font-size:11.5px;font-weight:800;color:var(--ink-3);letter-spacing:0;
+  }
+  .day-h .w{font-weight:700;color:#c9b8c1}
+  .day-h::after{content:"";flex:1;height:1px;background:var(--line);border-radius:1px}
+
+  /* ---------- 카드 ---------- */
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:13px 14px 12px;
+    box-shadow:var(--shadow);margin-bottom:10px;
+    animation:rise .28s ease both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .chip{
+    display:inline-flex;align-items:center;gap:3px;border-radius:999px;
+    padding:3px 8px;font-size:10.5px;font-weight:800;letter-spacing:-0.2px;
+    background:var(--pink-2);color:var(--pink-text);
+  }
+  .chip.camping{background:var(--c-camping-bg);color:var(--c-camping)}
+  .chip.budget{background:var(--c-budget-bg);color:var(--c-budget)}
+  .chip.shopping{background:var(--c-shopping-bg);color:var(--c-shopping)}
+  .chip.cooking{background:var(--c-cooking-bg);color:var(--c-cooking)}
+  .chip.starbucks{background:var(--c-starbucks-bg);color:var(--c-starbucks)}
+  .spacer{flex:1}
+  .del{
+    width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center;
+    background:#fdf1f5;color:#d97a97;font-size:11px;font-weight:800;
+  }
+  .del:active{transform:scale(.9)}
+
+  .card h3{font-size:14.5px;font-weight:800;letter-spacing:-0.45px;line-height:1.35;margin-bottom:6px}
+  .sum{list-style:none;margin:0;padding:0}
+  .sum li{
+    position:relative;padding-left:11px;margin:0 0 3px;
+    font-size:12.3px;line-height:1.5;color:var(--ink-2);font-weight:500;letter-spacing:-0.25px;
+  }
+  .sum li:last-child{margin-bottom:0}
+  .sum li::before{
+    content:"";position:absolute;left:2px;top:7px;width:4px;height:4px;border-radius:50%;
+    background:#ffb3c8;
+  }
+  .memo-body{
+    white-space:pre-wrap;font-size:12.6px;line-height:1.55;color:var(--ink);font-weight:500;
+    overflow-wrap:anywhere;
+  }
+  .facts{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);display:grid;gap:5px}
+  .fact{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:1.45;min-width:0}
+  .fact .k{
+    flex:0 0 auto;margin-top:1px;padding:1px 6px;border-radius:6px;background:#faf5f7;
+    color:var(--ink-3);font-weight:800;font-size:10px;letter-spacing:-0.2px;white-space:nowrap;
+  }
+  .fact .v{color:var(--ink);font-weight:600;letter-spacing:-0.3px;overflow-wrap:anywhere;min-width:0}
+  a.fact{text-decoration:none}
+  a.fact .v{color:#2f6fb5;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+  a.fact .ext{flex:0 0 auto;color:#9dc3de;font-size:10px;margin-top:2px}
+  .card.memo{border:1.5px dashed #ffc7d8;background:#fffbfd}
+
+  /* ---------- 빈 상태 ---------- */
+  .empty{
+    text-align:center;padding:46px 16px;color:var(--ink-3);
+  }
+  .empty .e{font-size:34px;display:block;margin-bottom:8px}
+  .empty b{display:block;font-size:13.5px;color:var(--ink-2);font-weight:800;margin-bottom:4px}
+  .empty span{font-size:12px;font-weight:600}
+
+  /* ---------- 새 메모 버튼 ---------- */
+  .fab{
+    position:fixed;z-index:35;
+    right:max(16px, calc(50% - 224px));
+    bottom:calc(18px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:5px;
+    height:46px;padding:0 18px;border-radius:999px;
+    background:linear-gradient(150deg,#ffa3bd,#ff7fa2);color:#fff;
+    font-size:13.5px;font-weight:800;letter-spacing:-0.3px;
+    box-shadow:0 10px 24px rgba(255,127,162,.42);
+    transition:transform .12s ease;
+  }
+  .fab:active{transform:scale(.95)}
+
+  /* ---------- 모달 ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(74,63,69,.34);padding:0;
+    animation:fade .18s ease both;
+  }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal[hidden]{display:none !important}
+  .sheet{
+    width:100%;max-width:480px;background:#fff;
+    border-radius:26px 26px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 40px rgba(74,63,69,.18);
+    animation:up .24s cubic-bezier(.2,.8,.3,1) both;
+    max-height:92vh;overflow-y:auto;
+  }
+  @keyframes up{from{transform:translateY(30px)}to{transform:none}}
+  .sheet-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .sheet-h h2{font-size:15px;font-weight:800;letter-spacing:-0.4px;flex:1}
+  .sheet-x{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#faf2f5;color:var(--ink-3);font-size:13px;font-weight:800}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:10.5px;font-weight:800;color:var(--ink-3);margin-bottom:4px;letter-spacing:-0.1px}
+  .field input,.field select,.field textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fffdfd;
+    padding:9px 11px;font-size:13.5px;font-weight:600;letter-spacing:-0.3px;outline:none;
+    -webkit-appearance:none;appearance:none;
+  }
+  .field select{
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a99ba3' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:30px;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#ffc9db;background:#fff}
+  .field textarea{resize:vertical;min-height:88px;line-height:1.5}
+  .field input[type="date"]{min-height:38px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sheet-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:14px}
+  .btn{height:44px;border-radius:14px;font-size:13.5px;font-weight:800;letter-spacing:-0.3px;display:grid;place-items:center}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:#f7eef2;color:var(--ink-2)}
+  .btn.primary{background:linear-gradient(150deg,#ffa3bd,#ff7fa2);color:#fff;box-shadow:0 8px 18px rgba(255,127,162,.35)}
+  .hint{font-size:10.5px;color:var(--ink-3);font-weight:600;margin-top:2px}
+
+  /* ---------- 토스트 ---------- */
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;
+    background:rgba(74,63,69,.92);color:#fff;border-radius:999px;
+    padding:9px 16px;font-size:12px;font-weight:700;letter-spacing:-0.2px;
+    box-shadow:0 8px 22px rgba(74,63,69,.25);
+    animation:fade .16s ease both;white-space:nowrap;
+  }
+  .toast[hidden]{display:none !important}
+
+  footer{margin:22px 4px 0;text-align:center;color:var(--ink-3);font-size:10.5px;font-weight:600;line-height:1.7}
+  footer a{color:var(--pink-text);font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-emoji">💬</div>
+      <div class="brand-txt">
+        <h1>문탕이 대화 모아보기</h1>
+        <p id="stat">분야별 아카이브</p>
+      </div>
+    </div>
+
+    <div class="search">
+      <span class="s-ico">🔍</span>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="제목·품번·가격·키워드 검색" aria-label="대화 검색" />
+      <button class="clear" id="clearBtn" aria-label="검색어 지우기" hidden>✕</button>
+    </div>
+
+    <nav class="tabs" id="tabs" aria-label="분야 필터"></nav>
+  </header>
+
+  <main id="list"></main>
+
+  <footer>
+    공개용 아카이브 · 개인정보(실명·연락처·주소·예약번호)는 담지 않았어요.<br />
+    <a href="../">🐻 문탕이의 가계부</a> · <a href="../kkokko/">🐔 꼬꼬의 가계부</a>
+  </footer>
+</div>
+
+<button class="fab" id="fab">＋ 새 메모</button>
+<div class="toast" id="toast" hidden></div>
+
+<div class="modal" id="modal" hidden>
+  <form class="sheet" id="memoForm" autocomplete="off">
+    <div class="sheet-h">
+      <h2>＋ 새 메모</h2>
+      <button type="button" class="sheet-x" id="modalX" aria-label="닫기">✕</button>
+    </div>
+    <div class="field">
+      <label for="mTitle">제목</label>
+      <input id="mTitle" type="text" maxlength="60" placeholder="예: 12월 캠핑 장보기" required />
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="mCat">분야</label>
+        <select id="mCat">
+          <option value="camping">🏕️ 캠핑</option>
+          <option value="budget">💰 가계부</option>
+          <option value="shopping">🛍️ 쇼핑·제품</option>
+          <option value="cooking" selected>🍳 요리·생활</option>
+          <option value="starbucks">🎀 스타벅스·키티</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mDate">날짜</label>
+        <input id="mDate" type="date" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="mBody">내용</label>
+      <textarea id="mBody" maxlength="600" placeholder="기억해 둘 내용을 적어 주세요. (선택)"></textarea>
+      <div class="hint">저장한 메모는 이 브라우저에만 보관돼요.</div>
+    </div>
+    <div class="sheet-btns">
+      <button type="button" class="btn ghost" id="cancelBtn">취소</button>
+      <button type="submit" class="btn primary">저장</button>
+    </div>
+  </form>
+</div>
+
+<script>
+/* =========================================================================
+   대화 카드 데이터
+   - 새 카드를 추가할 때는 아래 CARDS 배열에 객체 하나를 추가하면 된다.
+     { id: 문자열(고유), cat: camping|budget|shopping|cooking|starbucks,
+       date: "YYYY-MM-DD", title: 문자열,
+       sum: [요약 문장, ...]  (2~4줄 권장),
+       facts: [{ k: "라벨", v: "값", href: "https://..." }] }  ← href는 선택
+   - 개인정보(실명·연락처·자택 주소·예약번호)는 넣지 않는다. 이 페이지는 공개다.
+   ========================================================================= */
+const CARDS = [
+  {
+    id: "starbucks-cup-2026-11-29",
+    cat: "starbucks",
+    date: "2026-11-29",
+    title: "헬로키티 리유저블컵 — 1차 11/30, 2차 12/7",
+    sum: [
+      "1차 11월 30일~12월 3일, 2차 12월 7일~12월 10일. 매일 14:00~20:00 선착순 증정.",
+      "매장 카운터에서 POS로 직접 주문한 건만 인정 — 사이렌오더·딜리버스·DT는 제외.",
+      "대상 음료 5종을 그란데 사이즈로, 1인 1회 최대 2잔까지.",
+      "1·2차 오픈일 13:40 / 18:20 알림 등록 완료."
+    ],
+    facts: [
+      { k: "기간", v: "1차 11/30~12/3 · 2차 12/7~12/10 (매일 14:00~20:00)" },
+      { k: "조건", v: "그란데 5종 · 1인 1회 최대 2잔" }
+    ]
+  },
+  {
+    id: "starbucks-md-2026-11-29",
+    cat: "starbucks",
+    date: "2026-11-29",
+    title: "헬로키티 2차 MD 12종 — 12/2(수) 07:00",
+    sum: [
+      "12월 2일 수요일, 오프라인 매장과 온라인 07:00 동시 출시.",
+      "키친크로스 세트(2P) 25,000원부터 미니트리 & 오너먼트 61,000원까지.",
+      "텀블러·콜드컵 6종은 에코텀블러 음료쿠폰 포함, 코나 텀블러 237ml(42,000원)은 카카오 단독.",
+      "스노우볼 데미 머그 89ml는 이번 출시에서 빠지고 추후 출시."
+    ],
+    facts: [
+      { k: "출시", v: "2026-12-02(수) · 온라인 07:00" },
+      { k: "가격", v: "키친크로스 25,000원 ~ 미니트리 61,000원" }
+    ]
+  },
+  {
+    id: "shopping-daiso-bodycare-2026-11-29",
+    cat: "shopping",
+    date: "2026-11-29",
+    title: "다이소 데일리콤마 벨로 드 퍼퓸 바디케어 비교",
+    sum: [
+      "세이지아쿠아와 딜라잇로즈 모두 500ml·5,000원, 워시와 로션 각각.",
+      "세이지아쿠아는 상큼·시원한 아쿠아 향으로 호불호가 적은 편.",
+      "딜라잇로즈는 생화 장미에 우디·머스크 잔향이 섞여 지속력이 길지만 호불호가 갈림.",
+      "공통으로 거품이 풍성하고 당김이 적음. 건성엔 보습이 약하고 흰 선이 남는다는 후기도."
+    ],
+    facts: [
+      { k: "가격", v: "각 5,000원 / 500ml" },
+      { k: "세이지아쿠아", v: "워시 1061947 · 로션 1061951" },
+      { k: "딜라잇로즈", v: "워시 1061949 · 로션 1061953" }
+    ]
+  },
+  {
+    id: "shopping-magsafe-ring-2026-11-29",
+    cat: "shopping",
+    date: "2026-11-29",
+    title: "키티 키링용 자석 내장 맥세이프 링",
+    sum: [
+      "자석 없는 철링 스티커 + 자력 없는 케이스 조합이 원인 — 자석 내장 제품으로 교체.",
+      "다이소 자석링 블랙(품번 1062888) 2,000원, 두께 1.5mm, 평점 4.6.",
+      "신지모루 M-플레이트는 네오디뮴 자석 — 컴퓨존 5,200원 / 쿠팡 6,730원.",
+      "부착 전 테이프를 떼지 않고 케이스에 대보아 잘 붙는 면이 바깥으로 가게 붙인다."
+    ],
+    facts: [
+      { k: "다이소", v: "품번 1062888 · 2,000원", href: "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1062888" },
+      { k: "신지모루", v: "M-플레이트 · 쿠팡 6,730원", href: "https://www.coupang.com/vp/products/6285298660" }
+    ]
+  },
+  {
+    id: "shopping-knife-2026-11-29",
+    cat: "shopping",
+    date: "2026-11-29",
+    title: "손맛할머니 영상 속 칼 — 濃州 秀元 作",
+    sum: [
+      "틱톡 요리 영상의 파란 손잡이 식도, 칼날 각인을 확대 판독해 濃州 秀元 作(노슈 히데모토작)으로 확인.",
+      "일본 기후현 세키시 스미카마(SUMIKAMA) 계열의 스테인리스 식도.",
+      "국내 판매 스미카마 식도는 보급형 14,120~33,000원, 다이아크로스 43,000원, 카사네 88,000~159,000원, 카스미 24~28만 원대.",
+      "파란 손잡이 동일 단품의 국내 판매처는 아직 확인되지 않음."
+    ],
+    facts: [
+      { k: "오늘의집", v: "사각식도 583193", href: "https://store.ohou.se/goods/583193" },
+      { k: "신도샵", v: "스미보 식도 200mm", href: "https://sindoltd.com/product/%EC%8A%A4%EB%AF%B8%EC%B9%B4%EB%A7%88-%EC%9D%BC%EB%B3%B8-%EC%8A%A4%EB%AF%B4%EB%B3%B4%EC%8B%9D%EB%8F%84-200mm-81-05-200220mm-81-05-230/3761/" }
+    ]
+  },
+  {
+    id: "cooking-song-2026-11-28",
+    cat: "cooking",
+    date: "2026-11-28",
+    title: "유튜브에서 찾은 추억의 곡 — 눈물",
+    sum: [
+      "찾던 곡은 차쿤 & 에네스 - 눈물.",
+      "전편 격인 가람 & 에네스 - 그 끝에와 이어 들으면 좋다."
+    ],
+    facts: [
+      { k: "듣기", v: "차쿤 & 에네스 - 눈물", href: "https://www.youtube.com/results?search_query=%EC%B0%A8%EC%BF%A4+%EC%97%90%EB%84%A4%EC%8A%A4+%EB%88%88%EB%AC%BC" },
+      { k: "함께", v: "가람 & 에네스 - 그 끝에", href: "https://www.youtube.com/results?search_query=%EA%B0%80%EB%9E%8C+%EC%97%90%EB%84%A4%EC%8A%A4+%EA%B7%B8+%EB%81%9D%EC%97%90" }
+    ]
+  },
+  {
+    id: "cooking-watch-2026-11-26",
+    cat: "cooking",
+    date: "2026-11-26",
+    title: "애플워치 카톡 알림이 묶여서 안 뜰 때",
+    sum: [
+      "한 사람의 메시지가 하나로 묶여 보이던 카톡 알림 문제.",
+      "iPhone의 Watch 앱 → 카카오톡 → 'Apple Watch에서 앱 보기' 끄기.",
+      "아이폰과 워치를 재부팅하면 알림이 정상적으로 표시."
+    ],
+    facts: [
+      { k: "확인", v: "재부팅 후 워치 알림 정상 표시" }
+    ]
+  },
+  {
+    id: "budget-kkokko-2026-11-26",
+    cat: "budget",
+    date: "2026-11-26",
+    title: "🐔 꼬꼬의 가계부 추가",
+    sum: [
+      "문탕이의 가계부와 같은 기능·디자인으로 하나 더, 제목·아이콘·저장 키만 다르게.",
+      "저장 키를 kkokkoBudget.v1로 분리해 두 앱 기록이 섞이지 않음.",
+      "CSV 파일명은 꼬꼬의가계부_YYYY-MM.csv."
+    ],
+    facts: [
+      { k: "앱 열기", v: "꼬꼬의 가계부", href: "https://6npkjjr4mc-hub.github.io/-/kkokko/" }
+    ]
+  },
+  {
+    id: "camping-gear-2026-11-26",
+    cat: "camping",
+    date: "2026-11-26",
+    title: "2인 동계 오토캠핑 짐 6카테고리 체크리스트",
+    sum: [
+      "짐이 테트리스처럼 쌓이는 문제를 6개 카테고리로 나눠 정리.",
+      "잠자리 · 쉼터 · 요리 · 전기·조명 · 동계 불멍 · 보관·잡화.",
+      "출발 전 카테고리별 ☐ 체크로 빠뜨림과 과적을 함께 줄이는 방식."
+    ],
+    facts: [
+      { k: "기준", v: "2인 · 동계 · 오토캠핑" }
+    ]
+  },
+  {
+    id: "cooking-haesintang-2026-11-25",
+    cat: "cooking",
+    date: "2026-11-25",
+    title: "해신탕 남은 육수 활용 + 냉동 보관",
+    sum: [
+      "해물 닭죽 · 해물 칼국수 · 떡만두국 · 미역국 4가지로 활용.",
+      "건더기·기름을 거르고 완전히 식힌 뒤 밀폐용기·지퍼백에 80%만 소분해 냉동.",
+      "1~2개월 보관, 먹기 전날 냉장 해동 후 팔팔 끓여 먹기."
+    ],
+    facts: [
+      { k: "보관", v: "냉동 1~2개월 · 80% 소분" }
+    ]
+  },
+  {
+    id: "budget-moontang-2026-11-24",
+    cat: "budget",
+    date: "2026-11-24",
+    title: "🐻 문탕이의 가계부 배포",
+    sum: [
+      "책상형 탁상 달력 UI, 달력 칸이 화면 높이를 채우는 첫 화면.",
+      "수입 +는 파랑, 지출 −는 빨강. 반올림 없이 19,000원처럼 원 단위 전체 표기.",
+      "이모지 스티커 14종(하루 3개), 사진 첨부 30~100%, 날짜 전체 이동, CSV 백업.",
+      "하단 탭은 달력 · 예산·통계 둘."
+    ],
+    facts: [
+      { k: "앱 열기", v: "문탕이의 가계부", href: "https://6npkjjr4mc-hub.github.io/-/" }
+    ]
+  },
+  {
+    id: "camping-dec-2026-11-24",
+    cat: "camping",
+    date: "2026-11-24",
+    title: "12/26~27 오수의견 캠핑 — 일정·식단 확정",
+    sum: [
+      "12월 26일(토)~27일(일) 1박 2일, B-1 사이트. 체크인 14:00(21시 이후 노쇼 처리).",
+      "메뉴는 회 + 꽃게탕 + 꽃게구이로 확정.",
+      "꽃게는 밀키트 대신 마트에서 직접 구매.",
+      "무료취소 기한은 12월 19일(토) 17:00."
+    ],
+    facts: [
+      { k: "일정", v: "2026-12-26(토) ~ 12-27(일)" },
+      { k: "사이트", v: "B-1 · 80,000원" },
+      { k: "취소", v: "12/19(토) 17:00까지 무료" }
+    ]
+  },
+  {
+    id: "camping-fish-2026-11-24",
+    cat: "camping",
+    date: "2026-11-24",
+    title: "오케이수산활어직판장 — 회 포장",
+    sum: [
+      "광주 광산구 첨단내촌로 62(월계초사거리 인근), 매일 12:00~24:00.",
+      "포장·배달·예약 가능.",
+      "방어 + 참돔 소짜로 섞어 포장하는 안으로 제안.",
+      "체크인 14:00에 맞춰 12시 오픈 때 포장해 출발하는 동선."
+    ],
+    facts: [
+      { k: "영업", v: "매일 12:00~24:00" },
+      { k: "위치", v: "광주 광산구 첨단내촌로 62" }
+    ]
+  },
+  {
+    id: "cooking-pork-2026-11-19",
+    cat: "cooking",
+    date: "2026-11-19",
+    title: "남은 카레용 돼지고기 — 밑반찬 3종",
+    sum: [
+      "이미 깍둑썰기돼 있어 칼질 없이 15분이면 끝나는 메뉴로 골랐다.",
+      "돼지고기 메추리알 장조림 · 꽈리고추 돼지고기 조림 · 만능 약고추장.",
+      "잘게 썰어 밥에 비비면 한 그릇 반찬이 되는 약고추장이 활용도 최고."
+    ],
+    facts: []
+  },
+  {
+    id: "cooking-discount-2026-11-17",
+    cat: "cooking",
+    date: "2026-11-17",
+    title: "핸드폰 선택약정할인 재신청 알림",
+    sum: [
+      "요금 25% 할인 재신청 기간 도래를 2027년 1월 16일 10:00에 알리는 1회성 리마인더 등록.",
+      "신청은 통신사 앱(T world·마이KT·당신의U+)이나 고객센터(114), 스마트초이스에서.",
+      "1년/2년 약정으로 재가입."
+    ],
+    facts: [
+      { k: "알림", v: "2027-01-16 10:00" }
+    ]
+  },
+  {
+    id: "cooking-suyuk-2026-11-15",
+    cat: "cooking",
+    date: "2026-11-15",
+    title: "제사 남은 수육 — 매콤 김치짜글이",
+    sum: [
+      "차가운 수육은 결대로 찢어 넣으면 부드럽게 풀린다.",
+      "후보는 매콤 제육볶음·칼칼 김치짜글이·화끈 불수육, 그중 김치짜글이로 선택.",
+      "된장 반 스푼을 넣으면 잡내가 잡히고 국물 맛이 깊어진다.",
+      "15분이면 완성."
+    ],
+    facts: []
+  }
+];
+
+/* ---------------- 설정 ---------------- */
+const CATS = {
+  all:       { label: "전체",        emoji: "✨" },
+  camping:   { label: "캠핑",        emoji: "🏕️" },
+  budget:    { label: "가계부",      emoji: "💰" },
+  shopping:  { label: "쇼핑·제품",   emoji: "🛍️" },
+  cooking:   { label: "요리·생활",   emoji: "🍳" },
+  starbucks: { label: "스타벅스·키티", emoji: "🎀" }
+};
+const ORDER = ["all", "camping", "budget", "shopping", "cooking", "starbucks"];
+const STORE_KEY = "moontangArchive.v1";
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+
+const state = { q: "", cat: "all", memos: [] };
+
+/* ---------------- 저장소 ---------------- */
+function loadMemos() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return [];
+    const data = JSON.parse(raw);
+    const list = Array.isArray(data) ? data : (data && Array.isArray(data.memos) ? data.memos : []);
+    return list.filter(m => m && m.id && m.title && CATS[m.cat] && m.cat !== "all");
+  } catch (e) {
+    return [];
+  }
+}
+function saveMemos() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, memos: state.memos }));
+    return true;
+  } catch (e) {
+    toast("저장 공간을 쓸 수 없어 메모를 저장하지 못했어요");
+    return false;
+  }
+}
+
+/* ---------------- 도우미 ---------------- */
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function todayISO() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function dayLabel(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  if (!m) return iso || "";
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  const w = WEEK[d.getDay()];
+  return (+m[2]) + "월 " + (+m[3]) + "일";
+}
+function weekday(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  if (!m) return "";
+  return WEEK[new Date(+m[1], +m[2] - 1, +m[3]).getDay()];
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.hidden = true; }, 1800);
+}
+
+/* ---------------- 카드 만들기 ---------------- */
+function chipNode(cat) {
+  const c = CATS[cat] || CATS.cooking;
+  const n = el("span", "chip " + cat, c.emoji + " " + c.label);
+  return n;
+}
+
+function cardNode(card, isMemo) {
+  const a = el("article", "card" + (isMemo ? " memo" : ""));
+
+  const top = el("div", "card-top");
+  top.appendChild(chipNode(card.cat));
+  top.appendChild(el("span", "spacer"));
+  if (isMemo) {
+    const del = el("button", "del", "✕");
+    del.type = "button";
+    del.setAttribute("aria-label", "이 메모 삭제");
+    del.addEventListener("click", () => deleteMemo(card.id));
+    top.appendChild(del);
+  }
+  a.appendChild(top);
+
+  a.appendChild(el("h3", null, card.title));
+
+  if (isMemo) {
+    if (card.body) a.appendChild(el("p", "memo-body", card.body));
+  } else if (Array.isArray(card.sum)) {
+    const ul = el("ul", "sum");
+    card.sum.forEach(line => ul.appendChild(el("li", null, line)));
+    a.appendChild(ul);
+  }
+
+  if (Array.isArray(card.facts) && card.facts.length) {
+    const box = el("div", "facts");
+    card.facts.forEach(f => {
+      let row;
+      if (f.href) {
+        row = el("a", "fact");
+        row.href = f.href;
+        row.target = "_blank";
+        row.rel = "noopener noreferrer";
+      } else {
+        row = el("div", "fact");
+      }
+      row.appendChild(el("span", "k", f.k || ""));
+      row.appendChild(el("span", "v", f.v || ""));
+      if (f.href) row.appendChild(el("span", "ext", "↗"));
+      box.appendChild(row);
+    });
+    a.appendChild(box);
+  }
+  return a;
+}
+
+/* ---------------- 렌더 ---------------- */
+function allCards() {
+  const mine = state.memos.map((m, i) => ({
+    id: m.id,
+    cat: m.cat,
+    date: m.date || todayISO(),
+    title: m.title,
+    body: m.body || "",
+    mine: true,
+    order: 10000 + i
+  }));
+  const builtin = CARDS.map((c, i) => Object.assign({}, c, { mine: false, order: i }));
+  return builtin.concat(mine);
+}
+
+function haystack(c) {
+  const parts = [c.title, c.body || ""];
+  if (Array.isArray(c.sum)) parts.push(c.sum.join(" "));
+  if (Array.isArray(c.facts)) c.facts.forEach(f => parts.push((f.k || "") + " " + (f.v || "")));
+  return parts.join(" ").toLowerCase();
+}
+
+function render() {
+  const list = document.getElementById("list");
+  const q = state.q.trim().toLowerCase();
+  const all = allCards();
+  const filtered = all.filter(c => {
+    if (state.cat !== "all" && c.cat !== state.cat) return false;
+    if (!q) return true;
+    return haystack(c).indexOf(q) !== -1;
+  });
+  filtered.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return a.order - b.order;
+  });
+
+  list.textContent = "";
+
+  const shown = filtered.length;
+  const total = all.length;
+  const mystat = document.getElementById("stat");
+  const catCount = new Set(all.map(c => c.cat)).size;
+  mystat.textContent = q || state.cat !== "all"
+    ? "검색 결과 " + shown + "개 / 전체 " + total + "개"
+    : "분야 " + catCount + "개 · 카드 " + total + "개";
+
+  if (!shown) {
+    const box = el("div", "empty");
+    box.appendChild(el("span", "e", "💭"));
+    box.appendChild(el("b", null, "조건에 맞는 대화가 없어요"));
+    box.appendChild(el("span", null, "다른 키워드로 검색하거나 분야를 바꿔 보세요."));
+    list.appendChild(box);
+    return;
+  }
+
+  let currentDay = null;
+  let section = null;
+  filtered.forEach((card, i) => {
+    if (card.date !== currentDay) {
+      currentDay = card.date;
+      section = el("section", "day");
+      const h = el("h2", "day-h", dayLabel(card.date));
+      h.appendChild(el("span", "w", "(" + weekday(card.date) + ")"));
+      section.appendChild(h);
+      list.appendChild(section);
+    }
+    const node = cardNode(card, !!card.mine);
+    node.style.animationDelay = Math.min(i, 8) * 22 + "ms";
+    section.appendChild(node);
+  });
+}
+
+function renderTabs() {
+  const tabs = document.getElementById("tabs");
+  const all = allCards();
+  const counts = {};
+  all.forEach(c => { counts[c.cat] = (counts[c.cat] || 0) + 1; });
+  tabs.textContent = "";
+  ORDER.forEach(key => {
+    const b = el("button", "tab" + (state.cat === key ? " on" : ""));
+    b.type = "button";
+    b.appendChild(el("span", null, CATS[key].emoji + " " + CATS[key].label));
+    const n = key === "all" ? all.length : (counts[key] || 0);
+    b.appendChild(el("span", "n", String(n)));
+    b.addEventListener("click", () => {
+      state.cat = key;
+      renderTabs();
+      render();
+      const active = tabs.querySelector(".tab.on");
+      if (active && active.scrollIntoView) active.scrollIntoView({ block: "nearest", inline: "center" });
+    });
+    tabs.appendChild(b);
+  });
+}
+
+/* ---------------- 메모 ---------------- */
+function openModal() {
+  const m = document.getElementById("modal");
+  document.getElementById("mTitle").value = "";
+  document.getElementById("mBody").value = "";
+  document.getElementById("mCat").value = "cooking";
+  document.getElementById("mDate").value = todayISO();
+  m.hidden = false;
+  document.body.style.overflow = "hidden";
+  setTimeout(() => document.getElementById("mTitle").focus(), 60);
+}
+function closeModal() {
+  document.getElementById("modal").hidden = true;
+  document.body.style.overflow = "";
+}
+function deleteMemo(id) {
+  const memo = state.memos.find(m => m.id === id);
+  if (!memo) return;
+  if (!window.confirm("이 메모를 삭제할까요?\n\n" + memo.title)) return;
+  state.memos = state.memos.filter(m => m.id !== id);
+  saveMemos();
+  renderTabs();
+  render();
+  toast("메모를 삭제했어요");
+}
+
+/* ---------------- 이벤트 ---------------- */
+document.getElementById("fab").addEventListener("click", openModal);
+document.getElementById("modalX").addEventListener("click", closeModal);
+document.getElementById("cancelBtn").addEventListener("click", closeModal);
+document.getElementById("modal").addEventListener("click", e => {
+  if (e.target.id === "modal") closeModal();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !document.getElementById("modal").hidden) closeModal();
+});
+
+document.getElementById("memoForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const title = document.getElementById("mTitle").value.trim();
+  if (!title) {
+    document.getElementById("mTitle").focus();
+    toast("제목을 적어 주세요");
+    return;
+  }
+  const memo = {
+    id: "memo-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+    cat: document.getElementById("mCat").value,
+    date: document.getElementById("mDate").value || todayISO(),
+    title: title,
+    body: document.getElementById("mBody").value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  state.memos.unshift(memo);
+  if (!saveMemos()) {
+    state.memos.shift();
+    return;
+  }
+  closeModal();
+  state.cat = "all";
+  state.q = "";
+  document.getElementById("q").value = "";
+  document.getElementById("clearBtn").hidden = true;
+  renderTabs();
+  render();
+  window.scrollTo({ top: document.getElementById("list").offsetTop - 40, behavior: "smooth" });
+  toast("메모를 저장했어요");
+});
+
+const qInput = document.getElementById("q");
+const clearBtn = document.getElementById("clearBtn");
+qInput.addEventListener("input", () => {
+  state.q = qInput.value;
+  clearBtn.hidden = !qInput.value;
+  render();
+});
+clearBtn.addEventListener("click", () => {
+  qInput.value = "";
+  state.q = "";
+  clearBtn.hidden = true;
+  qInput.focus();
+  render();
+});
+
+/* ---------------- 시작 ---------------- */
+state.memos = loadMemos();
+renderTabs();
+render();
+</script>
+</body>
+</html>
