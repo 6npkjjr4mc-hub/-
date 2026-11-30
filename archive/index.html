@@ -858,7 +858,7 @@ document.getElementById("memoForm").addEventListener("submit", e => {
   document.getElementById("clearBtn").hidden = true;
   renderTabs();
   render();
-  window.scrollTo({ top: document.getElementById("list").offsetTop - 40, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
   toast("메모를 저장했어요");
 });
 
